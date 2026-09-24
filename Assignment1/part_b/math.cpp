@@ -90,38 +90,70 @@ Vec3 TransformPoint(const Mat4 &matrix, const Vec3 &point) {
 
 Mat4 MakeTranslationMatrix(const Vec3 &translation) {
     // ===== STUDENT_TASK_BEGIN: part_b_translation_matrix =====
-    return Mat4{};
+    Mat4 T = Mat4::Identity();
+    T.at(0, 3) = translation.x;
+    T.at(1, 3) = translation.y;
+    T.at(2, 3) = translation.z;
+    return T;
+    // translation vector is pasted onto the last column of the identity matrix
     // ===== STUDENT_TASK_END: part_b_translation_matrix =====
 }
 
 Mat4 MakeRotationXMatrix(float radians) {
     // ===== STUDENT_TASK_BEGIN: part_b_rotation_x_matrix =====
-    return Mat4{};
+    Mat4 Rx = Mat4::Identity();
+    Rx.at(1, 1) = std::cos(radians);
+    Rx.at(1, 2) = -std::sin(radians);
+    Rx.at(2, 1) = std::sin(radians);
+    Rx.at(2, 2) = std::cos(radians);
+    return Rx;
+    // other than row 4 and column 4, row 1 and column 1 are also untouched
     // ===== STUDENT_TASK_END: part_b_rotation_x_matrix =====
 }
 
 Mat4 MakeRotationYMatrix(float radians) {
     // ===== STUDENT_TASK_BEGIN: part_b_rotation_y_matrix =====
-    return Mat4{};
+    Mat4 Ry = Mat4::Identity();
+    Ry.at(0, 0) = std::cos(radians);
+    Ry.at(0, 2) = std::sin(radians);
+    Ry.at(2, 0) = -std::sin(radians);
+    Ry.at(2, 2) = std::cos(radians);
+    return Ry;
+    // other than row 4 and column 4, row 2 and column 2 are also untouched
     // ===== STUDENT_TASK_END: part_b_rotation_y_matrix =====
 }
 
 Mat4 MakeRotationZMatrix(float radians) {
     // ===== STUDENT_TASK_BEGIN: part_b_rotation_z_matrix =====
-    return Mat4{};
+    Mat4 Rz = Mat4::Identity();
+    Rz.at(0, 0) = std::cos(radians);
+    Rz.at(0, 1) = -std::sin(radians);
+    Rz.at(1, 0) = std::sin(radians);
+    Rz.at(1, 1) = std::cos(radians);
+    return Rz;
+    // other than row 4 and column 4, row 3 and column 3 are also untouched
     // ===== STUDENT_TASK_END: part_b_rotation_z_matrix =====
 }
 
 Mat4 MakeScaleMatrix(const Vec3 &scale) {
     // ===== STUDENT_TASK_BEGIN: part_b_scale_matrix =====
-    return Mat4{};
+    Mat4 S = Mat4::Identity();
+    S.at(0, 0) = scale.x;
+    S.at(1, 1) = scale.y;
+    S.at(2, 2) = scale.z;
+    return S;
+    // the scale matrix is a diagonal matrix where entry (0,0) scales the x axis, entry (1,1) scales the y axis, and entry (2,2) scales the z axis. The last row and column are untouched.
     // ===== STUDENT_TASK_END: part_b_scale_matrix =====
 }
 
 Quat EulerToQuat(const Vec3 &rotation_degrees) {
     // ===== STUDENT_TASK_BEGIN: part_b_euler_to_quat =====
-    return Quat{};
-    // ===== STUDENT_TASK_END: part_b_euler_to_quat =====
+    Quat qx = MakeAxisAngleQuat({1, 0, 0}, rotation_degrees.x);
+    Quat qy = MakeAxisAngleQuat({0, 1, 0}, rotation_degrees.y);
+    Quat qz = MakeAxisAngleQuat({0, 0, 1}, rotation_degrees.z);
+    Quat q = QuatMultiply(qz, QuatMultiply(qy, qx));
+    return q;
+    //treat each euler angle as a rotation about its corresponding axis, so we can convert it into axis angle representation, and then turn that into a quaternion. rotation order is not commutative, so to preserve the order as it was in euler angle representation, the quaternion multiplication order is qz * qy * qx that mimics Rz * Ry * Rx.
 }
 
 Quat MakeAxisAngleQuat(const Vec3 &axis, float degrees) {
@@ -140,31 +172,69 @@ Quat MakeAxisAngleQuat(const Vec3 &axis, float degrees) {
 
 Quat QuatMultiply(const Quat &lhs, const Quat &rhs) {
     // ===== STUDENT_TASK_BEGIN: part_b_quat_multiply =====
-    return Quat{};
+    Vec3 vlhs{lhs.x, lhs.y, lhs.z};
+    Vec3 vrhs{rhs.x, rhs.y, rhs.z};
+    Quat q = {};
+    Vec3 qvTemp = {};
+    q.w = lhs.w * rhs.w - Dot(vlhs, vrhs);
+    qvTemp = vrhs * lhs.w + vlhs * rhs.w + Cross(vlhs, vrhs);
+    q.x = qvTemp.x;
+    q.y = qvTemp.y;
+    q.z = qvTemp.z;
+    return q;
     // ===== STUDENT_TASK_END: part_b_quat_multiply =====
 }
 
 Quat QuatNormalize(const Quat &quat) {
     // ===== STUDENT_TASK_BEGIN: part_b_quat_normalize =====
-    return Quat{};
+    Quat uq = {};
+    float length = std::sqrt(quat.w * quat.w + quat.x * quat.x + quat.y * quat.y + quat.z * quat.z);
+    if (length < 1.0e-8F) 
+        return uq = {};
+    uq.w = quat.w / length;
+    uq.x = quat.x / length;
+    uq.y = quat.y / length;
+    uq.z = quat.z / length;
+    return uq;
     // ===== STUDENT_TASK_END: part_b_quat_normalize =====
 }
 
 Mat4 MakeRotationMatrix(const Quat &quat) {
     // ===== STUDENT_TASK_BEGIN: part_b_quat_to_matrix =====
-    return Mat4{};
+    Mat4 R = Mat4::Identity();
+    R.at(0, 0) = 1 - 2 * (quat.y * quat.y + quat.z * quat.z);
+    R.at(0, 1) = 2 * (quat.x * quat.y -quat.w * quat.z);
+    R.at(0, 2) = 2 * (quat.x * quat.z + quat.w * quat.y);
+    R.at(1, 0) = 2 * (quat.x * quat.y + quat.w * quat.z);
+    R.at(1, 1) = 1 - 2 * (quat.x * quat.x + quat.z * quat.z);
+    R.at(1, 2) = 2 * (quat.y * quat.z - quat.w * quat.x);
+    R.at(2, 0) = 2 * (quat.x * quat.z - quat.w * quat.y);
+    R.at(2, 1) = 2 * (quat.y * quat.z + quat.w * quat.x);
+    R.at(2, 2) = 1 - 2 * (quat.x * quat.x + quat.y * quat.y);
+    return R;
+    // no matrix multiplication needed, entries are calculated directly from quaternion components.
     // ===== STUDENT_TASK_END: part_b_quat_to_matrix =====
 }
 
 Mat4 ComposeModelMatrixEuler(const Transform &transform) {
     // ===== STUDENT_TASK_BEGIN: part_b_compose_model_matrix_euler =====
-    return Mat4{};
+    Mat4 T = MakeTranslationMatrix(transform.translation);
+    Mat4 Rx = MakeRotationXMatrix(Radians(transform.rotation_degrees.x));
+    Mat4 Ry = MakeRotationYMatrix(Radians(transform.rotation_degrees.y));
+    Mat4 Rz = MakeRotationZMatrix(Radians(transform.rotation_degrees.z));
+    Mat4 S = MakeScaleMatrix(transform.scale);
+    return T * Rz * Ry * Rx * S;
+    // rotation is done after scaling so as to not move the axes that the scaling operation depends on. translation is last because it moves the object away from the origin which both rotation and scaling depend on as an anchor point.
     // ===== STUDENT_TASK_END: part_b_compose_model_matrix_euler =====
 }
 
 Mat4 ComposeModelMatrixQuat(const Vec3 &translation, const Quat &rotation, const Vec3 &scale) {
     // ===== STUDENT_TASK_BEGIN: part_b_compose_model_matrix_quat =====
-    return Mat4{};
+    Mat4 T = MakeTranslationMatrix(translation);
+    Mat4 Q = MakeRotationMatrix(rotation);
+    Mat4 S = MakeScaleMatrix(scale);
+    return T * Q * S;
+    // same as the euler version.
     // ===== STUDENT_TASK_BEGIN: part_b_compose_model_matrix_quat =====
 }
 
