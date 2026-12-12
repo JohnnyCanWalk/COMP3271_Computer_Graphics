@@ -16,7 +16,18 @@ out vec4 fragment_color;
 
 float shadow_visibility(vec4 light_clip) {
     // ===== STUDENT_TASK_BEGIN: assignment2_shadow_visibility =====
-    return 1.0;
+
+    vec3 ndc = light_clip.xyz / light_clip.w;
+    vec3 projndc = ndc * 0.5 + 0.5;
+    if (projndc.x < 0.0 || projndc.x > 1.0 || projndc.y < 0.0 || projndc.y > 1.0 || projndc.z < 0.0 || projndc.z > 1.0 || light_clip.w <= 0.0)
+        return 1.0;
+
+    float closestdepth = texture(u_shadow_map, projndc.xy).r;
+    float currentdepth = projndc.z;
+    if (currentdepth - u_shadow_bias > closestdepth) 
+        return 0.0;
+    else return 1.0;
+    
     // ===== STUDENT_TASK_END: assignment2_shadow_visibility =====
 }
 
