@@ -15,6 +15,7 @@ namespace a3 {
 constexpr double pi = 3.14159265358979323846;
 constexpr double ray_epsilon = 1e-4;
 constexpr double infinity = std::numeric_limits<double>::infinity();
+constexpr double nearzero = 1e-9;
 
 struct Vec3 {
     double x = 0, y = 0, z = 0;

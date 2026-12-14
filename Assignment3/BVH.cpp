@@ -5,7 +5,31 @@ namespace a3 {
 bool AABB::Hit(const Ray &ray, double t_min, double t_max) const {
     // ===== STUDENT_TASK_BEGIN: assignment3_aabb_hit =====
     // TODO: implement the handout task.
-    return false;
+    if (t_min > t_max) return false;
+    if (minimum.x > maximum.x || minimum.y > maximum.y || minimum.z > maximum.z) return false;
+
+    double t_enter = t_min;
+    double t_exit = t_max;
+
+    for (int i = 0; i < 3; ++i) {
+        if (ray.direction[i] == 0) {
+            if (ray.origin[i] < minimum[i] || ray.origin[i] > maximum[i]) return false;
+        } 
+        else {
+            double t0 = (minimum[i] - ray.origin[i]) / ray.direction[i];
+            double t1 = (maximum[i] - ray.origin[i]) / ray.direction[i];
+
+            if (t0 > t1) std::swap(t0, t1);
+
+            if (t0 > t_enter) t_enter = t0;
+            if (t1 < t_exit) t_exit = t1;
+
+            if (t_enter > t_exit) return false;
+        }
+    }
+
+    return t_enter <= t_exit;
+
     // ===== STUDENT_TASK_END: assignment3_aabb_hit =====
 }
 
